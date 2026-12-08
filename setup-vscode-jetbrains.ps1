@@ -354,10 +354,25 @@ $onWindows = -not ($IsMacOS -or $IsLinux)
 $fontRegKey = 'HKCU:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Fonts'
 
 # ---------------- helpers ----------------
+function Find-Code {
+  $c = Get-Command code -ErrorAction SilentlyContinue
+  if ($c) { return $c.Source }
+  $candidates = @(
+    "$env:LOCALAPPDATA\Programs\Microsoft VS Code\bin\code.cmd",
+    "$env:ProgramFiles\Microsoft VS Code\bin\code.cmd",
+    "${env:ProgramFiles(x86)}\Microsoft VS Code\bin\code.cmd",
+    '/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code',
+    '/usr/local/bin/code', '/usr/bin/code', '/snap/bin/code'
+  )
+  foreach ($p in $candidates) { if ($p -and (Test-Path $p)) { return $p } }
+  return $null
+}
+$script:codePath = $null
 function Invoke-Code {
   # 'code' prints harmless warnings on stderr; don't let them abort the script.
+  $exe = if ($script:codePath) { $script:codePath } else { 'code' }
   $old = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
-  try { & code @args 2>&1 | ForEach-Object { "$_" } } finally { $ErrorActionPreference = $old }
+  try { & $exe @args 2>&1 | ForEach-Object { "$_" } } finally { $ErrorActionPreference = $old }
 }
 function Get-InstalledExtensions {
   Invoke-Code --list-extensions | Where-Object { $_ -match '^[A-Za-z0-9_.-]+\.[A-Za-z0-9_.-]+$' } | ForEach-Object { $_.ToLower() }
@@ -391,11 +406,13 @@ function Read-State {
 }
 function Save-State($s) { $s | ConvertTo-Json -Depth 14 | Set-Content $statePath -Encoding utf8 }
 function Assert-Code {
-  if (-not (Get-Command code -ErrorAction SilentlyContinue)) {
-    throw "The 'code' command was not found. In VS Code run: Shell Command: Install 'code' command in PATH, then re-run (or use -SkipExtensions)."
+  $script:codePath = Find-Code
+  if (-not $script:codePath) {
+    throw "VS Code's 'code' command was not found. Install VS Code first (https://code.visualstudio.com), or in VS Code run: Shell Command: Install 'code' command in PATH - then re-run. (Use -SkipExtensions to apply settings only.)"
   }
 }
 
+try {
 # ---------------- choose action ----------------
 if (-not $Action) {
   Write-Host ''
@@ -521,3 +538,10 @@ if (-not ($SkipFont -or $KeepFont) -and $state.fonts.Count -gt 0) {
 
 Remove-Item $statePath -Force
 Write-Host "`nUninstalled. Restart VS Code."
+}
+catch {
+  Write-Host ''
+  Write-Host "ERROR: $($_.Exception.Message)" -ForegroundColor Red
+  Write-Host 'Nothing further was changed after this point. See README.md > Troubleshooting.' -ForegroundColor Yellow
+  exit 1
+}

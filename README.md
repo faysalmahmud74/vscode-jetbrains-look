@@ -85,7 +85,8 @@ Install the two extensions and the JetBrains Mono font yourself, then merge [`se
 
 | Problem | Fix |
 |---|---|
-| `'code' command was not found` | VS Code: `Ctrl+Shift+P` -> *Shell Command: Install 'code' command in PATH*, reopen the terminal. |
+| Double-clicking `Install.cmd` says the script was not found | You opened it from inside the .zip. **Extract the whole zip** (or clone the repo) first, then run it again. |
+| `VS Code's 'code' command was not found` | VS Code: `Ctrl+Shift+P` -> *Shell Command: Install 'code' command in PATH*, reopen the terminal. The installer also looks in the default VS Code install folders, so this only happens with unusual installs. |
 | Font still looks different | Fully quit and reopen VS Code (not just reload the window). |
 | Script blocked by execution policy | Use `Install.cmd`, or run with `powershell -ExecutionPolicy Bypass -File ...`. |
 | `settings.json` has comments | Remove the comments/trailing commas once, then re-run. |

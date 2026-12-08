@@ -72,14 +72,14 @@ Uninstall puts your previous settings back (settings the installer added are rem
 ## What it changes
 
 - **Extensions installed:** `chadalen.vscode-jetbrains-icon-theme`, `k--kato.intellij-idea-keybindings`
-- **Font installed (per user):** JetBrains Mono (SIL Open Font License 1.1)
+- **Font installed (per user):** JetBrains Mono (SIL Open Font License 1.1) — registered only for the current user (`%LOCALAPPDATA%\Microsoft\Windows\Fonts` + HKCU). Nothing system-wide is changed; no admin rights, no Windows defaults touched.
 - **Settings changed:** only the keys listed in [`settings/jetbrains-look.settings.json`](settings/jetbrains-look.settings.json) in your VS Code `settings.json`
   (Windows `%APPDATA%\Code\User`, macOS `~/Library/Application Support/Code/User`, Linux `~/.config/Code/User`).
 - **Safety:** a timestamped `.bak` copy of `settings.json` is made before install and before uninstall, and the original value of every touched key is stored in `jetbrains-look.state.json` next to it. If your `settings.json` contains comments or trailing commas the script refuses and changes nothing.
 
 ### Manual install (no script)
 
-Install the two extensions and the JetBrains Mono font yourself, then merge [`settings/jetbrains-look.settings.json`](settings/jetbrains-look.settings.json) into your `settings.json`.
+Install the two extensions and the [JetBrains Mono font](https://www.jetbrains.com/lp/mono/) yourself, then merge [`settings/jetbrains-look.settings.json`](settings/jetbrains-look.settings.json) into your `settings.json`.
 
 ## Troubleshooting
 
@@ -88,6 +88,7 @@ Install the two extensions and the JetBrains Mono font yourself, then merge [`se
 | Double-clicking `Install.cmd` says the script was not found | You opened it from inside the .zip. **Extract the whole zip** (or clone the repo) first, then run it again. |
 | `VS Code's 'code' command was not found` | VS Code: `Ctrl+Shift+P` -> *Shell Command: Install 'code' command in PATH*, reopen the terminal. The installer also looks in the default VS Code install folders, so this only happens with unusual installs. |
 | Font still looks different | Fully quit and reopen VS Code (not just reload the window). |
+| Font still not applied after restart | Re-run the installer — it re-registers JetBrains Mono with Windows under its real font name (older versions registered it under the file name, which VS Code cannot see). Existing manual font installs are left untouched. |
 | Script blocked by execution policy | Use `Install.cmd`, or run with `powershell -ExecutionPolicy Bypass -File ...`. |
 | `settings.json` has comments | Remove the comments/trailing commas once, then re-run. |
 | Text looks too dim or too bright | Edit `editor.foreground` under `workbench.colorCustomizations` (default `#BDBDBD`). |

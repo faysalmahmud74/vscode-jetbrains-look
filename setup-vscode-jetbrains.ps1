@@ -55,7 +55,7 @@ $settingsJson = @'
   "workbench.editor.tabSizing": "shrink",
   "problems.decorations.enabled": true,
   "files.autoSave": "onFocusChange",
-  "editor.fontFamily": "'JetBrains Mono'",
+  "editor.fontFamily": "'JetBrains Mono', Consolas, 'Courier New', monospace",
   "editor.letterSpacing": 0,
   "editor.fontLigatures": true,
   "terminal.integrated.fontFamily": "'JetBrains Mono'",
@@ -353,6 +353,32 @@ else              { $fontDir = "$env:LOCALAPPDATA\Microsoft\Windows\Fonts" }
 $onWindows = -not ($IsMacOS -or $IsLinux)
 $fontRegKey = 'HKCU:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Fonts'
 
+function Get-JBFontRegName([string]$fileName) {
+  # Windows must register a font under its real face name (e.g. "JetBrains Mono Bold"),
+  # not the file name - otherwise VS Code can't find it. Map the files we install;
+  # fall back to the file name for anything unknown.
+  $map = [ordered]@{
+    'JetBrainsMono-Regular.ttf'          = 'JetBrains Mono'
+    'JetBrainsMono-Bold.ttf'             = 'JetBrains Mono Bold'
+    'JetBrainsMono-Italic.ttf'           = 'JetBrains Mono Italic'
+    'JetBrainsMono-BoldItalic.ttf'       = 'JetBrains Mono Bold Italic'
+    'JetBrainsMono-Light.ttf'            = 'JetBrains Mono Light'
+    'JetBrainsMono-LightItalic.ttf'      = 'JetBrains Mono Light Italic'
+    'JetBrainsMono-Medium.ttf'           = 'JetBrains Mono Medium'
+    'JetBrainsMono-MediumItalic.ttf'     = 'JetBrains Mono Medium Italic'
+    'JetBrainsMono-SemiBold.ttf'         = 'JetBrains Mono SemiBold'
+    'JetBrainsMono-SemiBoldItalic.ttf'   = 'JetBrains Mono SemiBold Italic'
+    'JetBrainsMono-ExtraBold.ttf'        = 'JetBrains Mono ExtraBold'
+    'JetBrainsMono-ExtraBoldItalic.ttf'  = 'JetBrains Mono ExtraBold Italic'
+    'JetBrainsMono-ExtraLight.ttf'       = 'JetBrains Mono ExtraLight'
+    'JetBrainsMono-ExtraLightItalic.ttf' = 'JetBrains Mono ExtraLight Italic'
+    'JetBrainsMono-Thin.ttf'             = 'JetBrains Mono Thin'
+    'JetBrainsMono-ThinItalic.ttf'       = 'JetBrains Mono Thin Italic'
+  }
+  if ($map.Contains($fileName)) { return $map[$fileName] }
+  return [IO.Path]::GetFileNameWithoutExtension($fileName)
+}
+
 # ---------------- helpers ----------------
 function Find-Code {
   $c = Get-Command code -ErrorAction SilentlyContinue
@@ -464,28 +490,64 @@ if ($Action -eq 'Install') {
     if ((Test-Path (Join-Path $fontDir 'JetBrainsMono-Regular.ttf')) -and ($state.fonts.Count -eq 0)) {
       Write-Host 'JetBrains Mono is already installed - leaving it as is.'
     } else {
-      try { [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12 } catch {}
       $zip = Join-Path ([IO.Path]::GetTempPath()) 'jbmono.zip'
       $tmp = Join-Path ([IO.Path]::GetTempPath()) 'jbmono'
-      Write-Host 'Downloading JetBrains Mono ...'
-      Invoke-WebRequest $fontUrl -OutFile $zip
-      if (Test-Path $tmp) { Remove-Item $tmp -Recurse -Force }
-      Expand-Archive $zip $tmp -Force
+      if (Test-Path (Join-Path $fontDir 'JetBrainsMono-Regular.ttf')) {
+        Write-Host 'JetBrains Mono files found - re-registering the font with Windows (no download needed).'
+        $fontSrc = $fontDir
+      } else {
+        try { [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12 } catch {}
+        Write-Host 'Downloading JetBrains Mono ...'
+        $oldProgress = $ProgressPreference; $ProgressPreference = 'SilentlyContinue'
+        try { Invoke-WebRequest $fontUrl -OutFile $zip } finally { $ProgressPreference = $oldProgress }
+        if (Test-Path $tmp) { Remove-Item $tmp -Recurse -Force }
+        Expand-Archive $zip $tmp -Force
+        $fontSrc = Join-Path $tmp 'fonts/ttf'
+      }
       New-Item -ItemType Directory -Force $fontDir | Out-Null
-      foreach ($f in (Get-ChildItem (Join-Path $tmp 'fonts/ttf') -Filter 'JetBrainsMono-*.ttf')) {
+      $count = 0
+      foreach ($f in (Get-ChildItem $fontSrc -Filter 'JetBrainsMono-*.ttf' | Where-Object { $_.Name -notmatch '_\d+\.ttf$' })) {
         $dest = Join-Path $fontDir $f.Name
-        if (-not (Test-Path $dest)) {
-          Copy-Item $f.FullName $dest
-          if ($onWindows) {
-            New-ItemProperty $fontRegKey -Name "$($f.BaseName) (TrueType)" -Value $dest -PropertyType String -Force | Out-Null
+        if (-not (Test-Path $dest)) { Copy-Item $f.FullName $dest }
+        if ($onWindows) {
+          # Windows lists a font under its real face name, e.g. "JetBrains Mono Bold".
+          # Registering it under the file name made the font invisible to VS Code.
+          # Only add an entry if none exists yet, or the existing one points to a
+          # missing file - never touch an entry the user (or Windows) made.
+          $regName = "$(Get-JBFontRegName $f.Name) (TrueType)"
+          $existing = Get-ItemProperty $fontRegKey -Name $regName -ErrorAction SilentlyContinue
+          if ($existing) { $existing = $existing.$regName }
+          if (-not ($existing -and (Test-Path $existing))) {
+            New-ItemProperty $fontRegKey -Name $regName -Value $dest -PropertyType String -Force | Out-Null
           }
-          if ($state.fonts -notcontains $f.Name) { $state.fonts += $f.Name }
         }
+        if ($state.fonts -notcontains $f.Name) { $state.fonts += $f.Name }
+        $count++
+      }
+      if ($onWindows) {
+        # remove entries an older version of this installer registered under the wrong
+        # name - only the ones pointing at font files this installer itself put there
+        $ours = @($state.fonts | ForEach-Object { Join-Path $fontDir $_ })
+        Get-Item $fontRegKey -ErrorAction SilentlyContinue | ForEach-Object {
+          foreach ($n in $_.GetValueNames()) {
+            if ($n -match '^JetBrainsMono-[^ ]+ \(TrueType\)$') {
+              $v = [string]$_.GetValue($n)
+              if ($ours -contains $v) { Remove-ItemProperty $fontRegKey -Name $n -ErrorAction SilentlyContinue }
+            }
+          }
+        }
+        # broadcast WM_FONTCHANGE so running apps notice the new font (no state change)
+        try {
+          if (-not ('Win32.Fonts' -as [type])) {
+            Add-Type -Namespace Win32 -Name Fonts -MemberDefinition '[DllImport("user32.dll")] public static extern bool PostMessageW(System.IntPtr hWnd, uint Msg, System.IntPtr wParam, System.IntPtr lParam);'
+          }
+          [Win32.Fonts]::PostMessageW([IntPtr]0xffff, 0x001D, [IntPtr]::Zero, [IntPtr]::Zero) | Out-Null
+        } catch {}
       }
       $state.fontDir = $fontDir
       if ($IsLinux) { & fc-cache -f 2>$null }
       Remove-Item $zip, $tmp -Recurse -Force -ErrorAction SilentlyContinue
-      Write-Host "Font files installed: $($state.fonts.Count)"
+      Write-Host "Font files installed: $count"
     }
     Save-State $state
   }
@@ -529,7 +591,16 @@ if (-not ($SkipFont -or $KeepFont) -and $state.fonts.Count -gt 0) {
     $path = Join-Path $fd $name
     try {
       if (Test-Path $path) { Remove-Item $path -Force }
-      if ($onWindows) { Remove-ItemProperty $fontRegKey -Name "$([IO.Path]::GetFileNameWithoutExtension($name)) (TrueType)" -ErrorAction SilentlyContinue }
+      if ($onWindows) {
+        # remove only the registry entries that point at this exact file, so entries
+        # the user made themselves (e.g. a manual font install) are left alone
+        foreach ($regName in @("$(Get-JBFontRegName $name) (TrueType)", "$([IO.Path]::GetFileNameWithoutExtension($name)) (TrueType)")) {
+          $entry = Get-ItemProperty $fontRegKey -Name $regName -ErrorAction SilentlyContinue
+          if ($entry -and ($entry.$regName -eq $path)) {
+            Remove-ItemProperty $fontRegKey -Name $regName -ErrorAction SilentlyContinue
+          }
+        }
+      }
     } catch { Write-Warning "Could not remove $name (in use?). Close apps using it and re-run, or delete it manually." }
   }
   if ($IsLinux) { & fc-cache -f 2>$null }

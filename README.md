@@ -1,27 +1,27 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://cdn.simpleicons.org/jetbrains/white">
-  <img src="https://cdn.simpleicons.org/jetbrains/000000" width="72" height="72" alt="JetBrains logo">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/jetbrains-light.svg">
+  <img src="assets/jetbrains-dark.svg" width="64" height="64" alt="JetBrains logo">
 </picture>
-<img src="https://cdn.simpleicons.org/visualstudiocode/007ACC" width="72" height="72" alt="Visual Studio Code logo">
+&nbsp;&nbsp;&nbsp;<b>+</b>&nbsp;&nbsp;&nbsp;
+<img src="assets/vscode.svg" width="64" height="64" alt="Visual Studio Code logo">
 
 # VS Code JetBrains Look
 
-**Make Visual Studio Code look and feel like JetBrains Rider** — the matte-black Islands Dark UI, Rider's syntax colors, the JetBrains Mono font, JetBrains icons and the IntelliJ keymap.
+**Make Visual Studio Code look and feel like JetBrains Rider.**<br>
+Matte-black Islands Dark UI · Rider syntax colors · JetBrains Mono · JetBrains icons · IntelliJ keymap
 
-One-click install · clean uninstall · per-user only · no admin rights
+[![Platform](https://img.shields.io/badge/Windows%20%7C%20macOS%20%7C%20Linux-555555?style=for-the-badge)](#-requirements)
+[![No admin rights](https://img.shields.io/badge/Admin%20rights-not%20needed-2EA043?style=for-the-badge)](#-what-it-changes-and-what-it-never-touches)
+[![Uninstall](https://img.shields.io/badge/Uninstall-clean%20%26%20reversible-3574F0?style=for-the-badge)](#-uninstall)
+[![License: MIT](https://img.shields.io/badge/License-MIT-F5C542?style=for-the-badge)](LICENSE)
 
-[![VS Code](https://img.shields.io/badge/Visual%20Studio%20Code-007ACC?style=for-the-badge&logo=visualstudiocode&logoColor=white)](https://code.visualstudio.com)
-[![JetBrains Look](https://img.shields.io/badge/JetBrains_Look-000000?style=for-the-badge&logo=jetbrains&logoColor=white)](https://www.jetbrains.com)
-[![JetBrains Mono](https://img.shields.io/badge/JetBrains_Mono-3B3B3B?style=for-the-badge&logo=jetbrains&logoColor=white)](https://www.jetbrains.com/lp/mono/)
-[![PowerShell](https://img.shields.io/badge/PowerShell-5391FE?style=for-the-badge&logo=powershell&logoColor=white)](https://learn.microsoft.com/powershell/)
-[![Windows](https://img.shields.io/badge/Windows-0078D6?style=for-the-badge&logo=windows&logoColor=white)]()
-[![macOS](https://img.shields.io/badge/macOS-000000?style=for-the-badge&logo=apple&logoColor=white)]()
-[![Linux](https://img.shields.io/badge/Linux-FCC624?style=for-the-badge&logo=linux&logoColor=black)]()
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-
-[📸 Screenshots](#-screenshots) · [✨ Features](#-what-you-get) · [🚀 Install](#-install) · [🔒 Safety](#-what-it-changes-and-what-it-never-touches) · [🛠 Troubleshooting](#-troubleshooting)
+[**📸 Screenshots**](#-screenshots) ·
+[**✨ Features**](#-what-you-get) ·
+[**🚀 Install**](#-quick-start) ·
+[**🔒 Safety**](#-what-it-changes-and-what-it-never-touches) ·
+[**🛠 Troubleshooting**](#-troubleshooting)
 
 </div>
 
@@ -30,7 +30,8 @@ One-click install · clean uninstall · per-user only · no admin rights
 - [📸 Screenshots](#-screenshots)
 - [✨ What you get](#-what-you-get)
 - [🎨 Syntax palette](#-syntax-palette)
-- [🚀 Install](#-install)
+- [🚀 Quick start](#-quick-start)
+- [📋 Requirements](#-requirements)
 - [⚙️ Options](#-options)
 - [🗑 Uninstall](#-uninstall)
 - [🔒 What it changes and what it never touches](#-what-it-changes-and-what-it-never-touches)
@@ -41,11 +42,23 @@ One-click install · clean uninstall · per-user only · no admin rights
 
 ## 📸 Screenshots
 
-**The Rider look in real use** — JetBrains Mono (size 14, ligatures on), Islands Dark syntax colors, JetBrains icons, activity bar on top:
+### Editor
 
-![VS Code with the JetBrains look applied](screenshots/editor.png)
+JetBrains Mono (size 14, ligatures on), Islands Dark syntax colors, JetBrains icons, activity bar on top.
 
-<sup>Frame `#131416` · panels `#191A1C` · accent `#3574F0`</sup>
+<div align="center">
+  <img src="screenshots/editor.png" alt="Editor view with the JetBrains look" width="880">
+</div>
+
+### Source Control, diff view and terminal
+
+Side-by-side diff, Source Control panel and integrated terminal in the same matte-black theme.
+
+<div align="center">
+  <img src="screenshots/diff-terminal.png" alt="Source Control, side-by-side diff and terminal with the JetBrains look" width="880">
+</div>
+
+<sub>Palette: frame `#131416` · panels `#191A1C` · accent `#3574F0`</sub>
 
 ## ✨ What you get
 
@@ -73,28 +86,31 @@ One-click install · clean uninstall · per-user only · no admin rights
 | Comments (italic) | ![swatch](https://img.shields.io/badge/%2385C46C-85C46C?style=flat-square) | `#85C46C` |
 | Escape sequences | ![swatch](https://img.shields.io/badge/%23D688D4-D688D4?style=flat-square) | `#D688D4` |
 
-## 🚀 Install
+## 🚀 Quick start
 
-**Windows:** download or clone this repo and double-click **`Install.cmd`**.
+1. **Get the files** — [download the ZIP](https://github.com/faysalmahmud74/vscode-jetbrains-look/archive/refs/heads/main.zip) (and extract it) or clone the repo:
+   ```bash
+   git clone https://github.com/faysalmahmud74/vscode-jetbrains-look.git
+   ```
+2. **Run the installer**
 
-**Any OS (PowerShell):**
+   | Platform | Command |
+   |---|---|
+   | 🪟 Windows | Double-click **`Install.cmd`** |
+   | 🪟 Windows (PowerShell) | `powershell -ExecutionPolicy Bypass -File .\setup-vscode-jetbrains.ps1 -Action Install` |
+   | 🍎 macOS / 🐧 Linux | `pwsh ./setup-vscode-jetbrains.ps1 -Action Install` |
 
-```powershell
-powershell -ExecutionPolicy Bypass -File .\setup-vscode-jetbrains.ps1 -Action Install   # Windows
-pwsh ./setup-vscode-jetbrains.ps1 -Action Install                                       # macOS / Linux
-```
-
-Then **fully restart VS Code** so the new font loads.
+3. **Fully restart VS Code** (quit and reopen, not just *Reload Window*) so the new font loads.
 
 > 💡 Re-running the installer is safe — it skips what is already done and re-registers the font if needed.
 
-### Requirements
+## 📋 Requirements
 
-- Visual Studio Code with the `code` command on your PATH
-  (VS Code: `Ctrl+Shift+P` -> **Shell Command: Install 'code' command in PATH**; it is already set up on most Windows installs).
-- Windows (PowerShell 5.1+, built in) **or** macOS/Linux with [PowerShell 7](https://github.com/PowerShell/PowerShell) (`pwsh`).
-- Internet access for the first install (downloads the JetBrains Mono font from the official JetBrains GitHub release).
-- No admin rights needed; everything is installed for the current user.
+- **Visual Studio Code** with the `code` command on your PATH
+  (`Ctrl+Shift+P` → **Shell Command: Install 'code' command in PATH**; already set up on most Windows installs).
+- **Windows:** PowerShell 5.1+ (built in) · **macOS / Linux:** [PowerShell 7](https://github.com/PowerShell/PowerShell) (`pwsh`).
+- **Internet access** for the first install (downloads JetBrains Mono from the official JetBrains GitHub release).
+- **No admin rights** — everything is installed for the current user only.
 
 ## ⚙️ Options
 
@@ -153,6 +169,7 @@ Install.cmd                     double-click installer (Windows)
 Uninstall.cmd                   double-click uninstaller (Windows)
 setup-vscode-jetbrains.ps1      the installer / uninstaller
 settings/                       the settings that get applied (for manual use)
+assets/                         logos used by this README
 screenshots/                    the look in action
 LICENSE                         MIT
 ```
